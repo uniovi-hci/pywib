@@ -45,6 +45,8 @@ class EventTypes:
     """Event type for change selection events."""
     EVENT_ON_CLICK_SELECTION_OBJECT = 19
     """Event type for click selection events."""
+    EVENT_GAZE = 20
+    """Event type for eye-tracking movement."""
     EVENT_INIT_TRACKING = 100
     """Custom event type for initializing tracking."""
     EVENT_TRACKING_END = 200

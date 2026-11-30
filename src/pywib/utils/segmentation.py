@@ -136,7 +136,8 @@ def _extract_move_trace(dt: pd.DataFrame) -> list[pd.DataFrame]:
     """
     is_move = dt[ColumnNames.EVENT_TYPE].isin([
         EventTypes.EVENT_ON_MOUSE_MOVE,
-        EventTypes.EVENT_ON_POINTER_MOVE
+        EventTypes.EVENT_ON_POINTER_MOVE,
+        EventTypes.EVENT_GAZE
     ])
 
     return _extract_consecutive_traces(
