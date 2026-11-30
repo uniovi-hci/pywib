@@ -87,6 +87,11 @@ def typing_speed_metrics(df: pd.DataFrame = None, traces: dict[str, list[pd.Data
         per_trace : bool, optional Whether to calculate metrics per trace. Default is True.
     Returns:
         dict: A dictionary with session IDs as keys and their corresponding typing speed metrics as values.
+        Key values:
+            - average_typing_speed 
+            - total_characters
+            - avg_keydown_to_keyup_duration
+            - total_time_seconds
         """
     
     validate_any_not_none(df, traces)
