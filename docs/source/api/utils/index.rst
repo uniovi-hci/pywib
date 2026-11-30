@@ -8,3 +8,4 @@ This section documents additional utility functions provided by the `PyWIB` libr
 
    visualization
    data_processing
+   normalization

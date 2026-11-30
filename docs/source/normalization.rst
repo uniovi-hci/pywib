@@ -13,11 +13,6 @@ recorded under different conditions. It provides two independent steps:
    rescales coordinates by the screen size so that sessions recorded on
    different resolutions (and devices) can be compared.
 
-.. contents:: Contents
-   :local:
-   :depth: 2
-
-
 Overview
 ========
 
@@ -92,56 +87,6 @@ steps.
      - 0.5, 0.75, 0.85, 1, 1.15, 1.25, 1.5, 1.75, 2, 3, 4, 5 (verify against
        the versions you support)
 
-API
----
-
-.. py:function:: normalize_zoom(trace_df, browser_name="", max_gap_ms=150, log_tolerance=0.04, min_valid_x=100, initial_zoom_factor=1.0, zoom_key_mask=None, keep_diagnostics=False)
-
-   Normalize the coordinates of **one session** so that they do not depend on
-   the browser zoom. Raises ``ValueError`` if the trace contains more than one
-   ``SESSION_ID``.
-
-   :param pandas.DataFrame trace_df: The trace of a single session. It must
-      contain the columns ``TIME_STAMP``, ``EVENT_TYPE``, ``KEY_VALUE``, ``X``
-      and ``Y`` (see ``ColumnNames``).
-   :param str browser_name: Browser used in the session (only one). Case
-      insensitive. One of ``chrome``, ``edge``, ``opera``, ``firefox`` or
-      ``safari``. Empty or unknown names use the Chromium steps.
-   :param int max_gap_ms: Maximum gap, in milliseconds, between consecutive
-      zoom-related events (scroll, wheel, resize, zoom key) to consider them
-      part of the same zoom burst.
-   :param float log_tolerance: Maximum distance, in log space, between the
-      measured ratio and the nearest candidate zoom ratio. ``0.04`` is about
-      4 %.
-   :param int min_valid_x: Minimum x position (px) of the event *before* a
-      resize for a measurement to be trusted. Near the left edge the ratio is
-      numerically unreliable.
-   :param float initial_zoom_factor: Zoom the session started with. The
-      closest level in the browser's list is used. ``1.0`` means 100 %.
-   :param zoom_key_mask: Optional function that receives the trace and returns
-      a boolean Series. Only keyboard events where it is ``True`` count as zoom
-      keys. Use it to require the Ctrl/Cmd modifier and to keep only key-down
-      events, so that typing ``+``, ``-`` or ``0`` in a text field is not
-      interpreted as zoom.
-   :param bool keep_diagnostics: If ``True``, keep the ``zoom_classification``,
-      ``zoom_break`` and ``cumulative_scale`` columns (see below).
-   :returns: The trace, sorted by timestamp (stable sort, index reset), with
-      ``X`` and ``Y`` replaced by their zoom-normalized values. Events with
-      the ``-1`` sentinel (no position) are left untouched.
-   :rtype: pandas.DataFrame
-
-.. py:function:: normalize_zoom_sessions(df, browser_name="", **kwargs)
-
-   Apply ``normalize_zoom`` independently to each session (grouped by
-   ``SESSION_ID``). The zoom state is never shared between sessions.
-
-   :param pandas.DataFrame df: Data of one or more sessions.
-   :param str browser_name: Browser used in all the sessions.
-   :param kwargs: Any other keyword argument accepted by ``normalize_zoom``.
-   :returns: The concatenation of the normalized sessions, with the index
-      reset. Rows are sorted by timestamp within each session.
-   :rtype: pandas.DataFrame
-
 Diagnostic columns
 ------------------
 
@@ -164,30 +109,6 @@ Diagnostic columns
    * - ``cumulative_scale``
      - Product of the old/new zoom ratios up to each row.
 
-Helper functions
-----------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 35 65
-
-   * - Function
-     - Purpose
-   * - ``get_zoom_levels_for_browser``
-     - Returns the array of zoom steps for a browser name.
-   * - ``find_zoom_bursts``
-     - Groups wheel/scroll/resize/zoom-key events into bursts and keeps those
-       containing a resize. Also returns the direction (``in``/``out``/
-       ``reset``) of each genuine zoom key.
-   * - ``find_anchor_events``
-     - Selects the positioned events used to measure a ratio: the last one
-       before the burst, those inside it, and the first one after it.
-   * - ``list_possible_zoom_transitions``
-     - Lists candidate ``(new_level_index, ratio)`` pairs, where
-       ``ratio = old zoom / new zoom``.
-   * - ``choose_zoom_transition``
-     - Picks the transition to apply, either from the key direction or from
-       the measured ratio. Returns ``(new_level_index, ratio)`` or ``None``.
 
 Limitations
 -----------
@@ -212,42 +133,6 @@ Screen-size normalization
 ``normalize_coordinates_to_screen`` normalizes every session with its own
 screen size. By default the screen size of a session is the most frequent
 (mode) value of ``SCREEN_WIDTH`` and ``SCREEN_HEIGHT``.
-
-API
----
-
-.. py:function:: normalize_coordinates_to_screen(df, x_col=ColumnNames.X, y_col=ColumnNames.Y, mode="diagonal", unit="normalized", pixelsX=1920, pixelsY=1080, screen_size_source="mode")
-
-   Normalize pointer coordinates by screen size, independently for each
-   session.
-
-   :param pandas.DataFrame df: Data of one or more sessions. It must pass
-      ``validate_dataframe`` and contain ``SESSION_ID``, ``SCREEN_WIDTH``,
-      ``SCREEN_HEIGHT`` and the coordinate columns.
-   :param str x_col: Name of the x coordinate column.
-   :param str y_col: Name of the y coordinate column.
-   :param str mode: ``"diagonal"`` (default) or ``"per_axis"``. See
-      :ref:`normalization-modes`.
-   :param str unit: ``"normalized"`` (default) returns unit-less values.
-      ``"pixels"`` multiplies the normalized values back by a reference
-      resolution of ``pixelsX`` x ``pixelsY``.
-   :param int pixelsX: Reference width in pixels (only used with
-      ``unit="pixels"``).
-   :param int pixelsY: Reference height in pixels (only used with
-      ``unit="pixels"``).
-   :param str screen_size_source: How the screen size of each session is
-      chosen. ``"mode"`` (default) uses the most frequent value. ``"first"``
-      uses the first valid value in row order; use it (after sorting by
-      timestamp) when the reported screen size changes with the browser zoom
-      during the session, since the first value corresponds to the initial
-      zoom.
-   :returns: A copy of ``df`` with ``x_col`` and ``y_col`` replaced by the
-      normalized values. The ``-1`` sentinels (events with no position) are
-      preserved. If the screen size of a session is missing or not positive,
-      the coordinates of its positioned events become ``NaN``.
-   :rtype: pandas.DataFrame
-   :raises ValueError: If ``mode``, ``unit`` or ``screen_size_source`` are
-      invalid, or if a required column is missing.
 
 .. _normalization-modes:
 

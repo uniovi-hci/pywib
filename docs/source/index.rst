@@ -26,6 +26,8 @@ Contents
    constants
    data_structure
    context_specific_metrics
+   normalization
+   eye-tracking
    movement
    trajectory
    mouse
