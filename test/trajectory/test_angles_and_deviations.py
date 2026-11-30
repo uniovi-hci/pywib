@@ -88,6 +88,5 @@ class TestAnglesAndDeviations(unittest.TestCase):
                 for theta in interior:
                     self.assertAlmostEqual(theta, math.pi, places=10)
 
-
 if __name__ == "__main__":
     unittest.main()

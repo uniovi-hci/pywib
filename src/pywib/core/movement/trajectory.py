@@ -519,12 +519,15 @@ def y_flips(df: pd.DataFrame = None, traces: dict[str, list[pd.DataFrame]] = Non
 def curvature(df: pd.DataFrame = None, traces: dict[str, list[pd.DataFrame]] = None) -> dict:
     """
     Calculate the curvature of the trajectory in the given DataFrame.
-    Curvature is calculated as the change in direction over the change in distance.
+    Curvature is calculated as the wrapped change in direction over the distance
+    of the current movement segment. Segments with no movement are ignored.
     Parameters:
         df (pd.DataFrame): DataFrame containing 'x' and 'y' columns.
         traces (dict): A dictionary with keys as (sessionId) and values as lists of DataFrames. If None, traces will be computed from df.
     Returns:
-        dict: A dictionary with keys as (sessionId) and values as the average curvature for that session.
+        dict: A dictionary with keys as (sessionId) and values as the average
+            curvature for that session. Traces with fewer than two moving
+            segments contribute zero.
     """
     
     validate_any_not_none(df, traces)
@@ -537,11 +540,25 @@ def curvature(df: pd.DataFrame = None, traces: dict[str, list[pd.DataFrame]] = N
     for session_id, session_traces in traces.items():
         curvatures = []
         for trace in session_traces:
-            trace = compute_space_time_diff(trace)
-            directions = np.arctan2(trace[ColumnNames.DY], trace[ColumnNames.DX])
-            distance = trace[ColumnNames.DISTANCE]
-            curvature = np.abs(np.diff(directions)) / distance[1:].values  # Curvature is change in direction over change in distance
-            curvatures.append(np.mean(curvature))
+            trace = path(trace, per_traces=False)
+            distance = trace[ColumnNames.DISTANCE].to_numpy()
+            moving_segments = distance > 0
+            moving_distances = distance[moving_segments]
+            directions = np.arctan2(
+                trace.loc[moving_segments, ColumnNames.DY].to_numpy(),
+                trace.loc[moving_segments, ColumnNames.DX].to_numpy(),
+            )
+
+            if len(directions) < 2:
+                curvatures.append(0)
+                continue
+
+            direction_changes = np.diff(directions)
+            direction_changes = np.arctan2(
+                np.sin(direction_changes), np.cos(direction_changes)
+            )
+            segment_curvatures = np.abs(direction_changes) / moving_distances[1:]
+            curvatures.append(np.mean(segment_curvatures))
         curvature_per_session[session_id] = np.mean(curvatures) if curvatures else 0
     
     return curvature_per_session
