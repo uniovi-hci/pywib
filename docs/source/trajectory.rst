@@ -77,7 +77,7 @@ This metric is directly related to its submetrics :py:func:`~pywib.x_flips` and 
 
 X-direction Flips
 -----------------
-The function :py:func:`~pywib.x_flips` counts how many times the x-component of movement changes sign beyond a given threshold. In the implementation, the threshold is set by default to 0.1, and the metric is computed from the displacement along the x-axis, :math:`\Delta x`.
+The function :py:func:`~pywib.x_flips` counts how many times the x-component of movement changes sign beyond a given threshold. In the implementation, the threshold is set by default to 0.1, and the metric is computed from the displacement along the x-axis, :math:`\Delta x` :cite:p:`Rhim2023-uz`.
 
 This captures horizontal reversals in movement, such as when the cursor starts moving left after having moved right, or vice versa.
 
@@ -87,7 +87,7 @@ This captures horizontal reversals in movement, such as when the cursor starts m
 
 Y-direction Flips
 -----------------
-The function :py:func:`~pywib.y_flips` follows the same logic as :py:func:`~pywib.x_flips`, but applied to the y-component of movement, :math:`\Delta y`.
+The function :py:func:`~pywib.y_flips` follows the same logic as :py:func:`~pywib.x_flips`, but applied to the y-component of movement, :math:`\Delta y` :cite:p:`Rhim2023-uz`.
 
 It counts the number of times the vertical direction changes sign beyond the configured threshold, which is useful for detecting upward and downward reversals in the trajectory.
 
@@ -95,6 +95,24 @@ It counts the number of times the vertical direction changes sign beyond the con
 
    Context specificity: when computed on traces, the function sums the flips across all traces in each session. A flip occurring between the end of one trace and the beginning of the next one is not counted, because the computation is performed trace by trace. To include those transitions, compute the metric on the full dataframe or integrate the traces into a single trajectory.
 
+
+Curvature
+----------
+The function :py:func:`~pywib.curvature` computes the wrapped change in direction over the distance of the current movement segment. Those semgments with no movements are ignored mad those traces with less than 2 moving segments contruibute 0.
+
+.. math::
+
+   \kappa_j =
+   \frac{\left|\operatorname{atan2}\left(
+   \sin(\theta_j-\theta_{j-1}),
+   \cos(\theta_j-\theta_{j-1})
+   \right)\right|}{\ell_j}
+
+where :math:`\theta_j = \operatorname{atan2}(\Delta y_j, \Delta x_j)`
+and :math:`\ell_j` is the length of the current non-zero movement segment.
+Zero-length segments are ignored. The trace curvature is the mean of
+:math:`\kappa_j`, or zero if fewer than two moving segments exist.
+The session curvature is the mean of its trace curvatures.
 
 References
 ----------
