@@ -34,6 +34,8 @@ With the function :py:func:`~pywib.typing_speed_metrics` the metrics returned in
 
 .. note::
     The method :py:func:`~pywib.typing_speed` computes the active time typing, meaning that the resulting CPM maesures characters divided by the interval between the first and last keydown events, rather than by the entire session duration.
+    
+    In a similar basis, :py:func:`~pywib.typing_speed_metrics` returns the  total characters typed as the number of *total keys actually produced*. This means that if a user presses down the 'a' key once and holds it down to produce 'aaa', the resulting value for the total chars is 3.
 
 Words Per minute
 ~~~~~~~~~~~~~~~~

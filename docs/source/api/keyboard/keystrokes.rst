@@ -56,9 +56,6 @@ The first string corresponds to the sessionId, whereas the inner dictionary cont
 - total_time_seconds
 - avg_keydown_to_keyup_duration
 
-.. warning::
-   As of version 2.1.0. avg_keydown_to_keyup_duration is experimenting a computational error and always returns .NaN
-
 .. autofunction:: pywib.typing_speed_metrics
 
 
