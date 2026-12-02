@@ -1,6 +1,6 @@
 # Version and library information
 LIBRARY_NAME = "pywib"
-LIBRARY_VERSION = "3.0.1"
+LIBRARY_VERSION = "3.0.2"
 
 # Event types for interaction tracking
 class EventTypes:
