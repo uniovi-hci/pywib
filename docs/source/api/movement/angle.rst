@@ -53,9 +53,9 @@ Practical Example
 
    from pywib import angular_acceleration
 
-    angular_v = angular_acceleration(data_frame, per_traces=True)
+    angular_a = angular_acceleration(data_frame, per_traces=True)
 
-    for session_id, traces in angular_v.items():
+    for session_id, traces in angular_a.items():
         print(f"Session ID: {session_id}")
         for trace in traces:
-            print(f"Velocity values:\n{trace['angular_acceleration']}")
+            print(f"Acceleration values:\n{trace['angular_acceleration']}")

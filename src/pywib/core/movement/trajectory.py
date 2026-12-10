@@ -221,7 +221,7 @@ def deviations(df: pd.DataFrame = None, traces: dict[str, list[pd.DataFrame]] = 
         df (pd.DataFrame): DataFrame containing 'y' column.
         traces (dict): A dictionary with keys as (sessionId) and values as lists of DataFrames. If None, traces will be computed from df.
     Returns:
-        dict: A dictionary with keys as (sessionId) and values as dictionaries with 'mad_mean' (mean of maximum absolute deviations), 'mad_max' (maximum absolute deviation across all traces), 'mad_min' (minimum absolute deviation across all traces) and 'aad' (average absolute deviation).
+        dict: A dictionary with keys as (sessionId) and values as dictionaries with 'mean_mad' (mean of maximum absolute deviations), 'max_mad' (maximum absolute deviation across all traces), 'min_mad' (minimum absolute deviation across all traces) and 'aad' (average absolute deviation).
     """
     
     validate_any_not_none(df, traces)
