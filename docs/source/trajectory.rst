@@ -98,7 +98,7 @@ It counts the number of times the vertical direction changes sign beyond the con
 
 Curvature
 ----------
-The function :py:func:`~pywib.curvature` computes the wrapped change in direction over the distance of the current movement segment. Those semgments with no movements are ignored mad those traces with less than 2 moving segments contruibute 0.
+The function :py:func:`~pywib.curvature` computes the wrapped change in direction over the distance of the current movement segment. Segments with no movement are ignored, and traces with fewer than two moving segments contribute zero.
 
 .. math::
 
