@@ -5,6 +5,15 @@ All notable changes to PyWIB will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-23
+
+### Added
+Implemented `curvature`, this new metric computes the wrapped change in direction over the distance of the current movement segment. 
+This metric was wrongly made publicly avaiable through PyWIBs API on previous versions, this version is the one currently providing an implementation for it.
+
+### Fixed
+Fixed documentation on angle and deviations metrics.
+
 ## [3.0.2] - 2026-12-02
 
 ### Fixed
